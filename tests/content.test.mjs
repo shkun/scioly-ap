@@ -39,18 +39,32 @@ test('key dates are real, in order and inside the plan', () => {
   }
 });
 test('every lesson except a bonus is used in the plan', () => { const s = JSON.stringify(plan); for (const l of lessons.filter(l => !l.bonus)) assert.ok(s.includes(`"${l.id}"`), l.id); });
-test('full chapters are complete and credit the textbook only as a link', () => {
+test('full chapters are complete and link to a source for more reading', () => {
   for (const l of lessons.filter(l => l.full)) {
     const f = JSON.parse(readFileSync(new URL(`data/full/${l.id}.json`, site)));
     assert.equal(f.mins, l.full);
     assert.ok(f.sections.length >= 5 && f.quiz.length >= 10, l.id);
-    assert.match(f.book[1], /^https:\/\/openstax\.org\/books\//);
+    assert.match(f.book[1], /^https:\/\/(openstax\.org\/books\/|medlineplus\.gov\/)/);
+    assert.equal(f.sections.flatMap(s => s[1]).filter(b => b[0] === 'fun').length, 1, `${l.id} light line`);
     for (const [title, blocks] of f.sections) for (const [k, a, rows] of blocks) {
       assert.ok(['p', 'sub', 'ul', 'ol', 'table', 'fig', 'key', 'fun', 'try'].includes(k), `${title} ${k}`);
       if (k === 'fig') assert.ok(figures[a], a);
       if (k === 'table') for (const r of rows) assert.equal(r.length, a.length, `${title}: ${r[0]}`);
       if (k === 'try') assert.ok(a && rows, title);
     }
+  }
+});
+test('the topic checklist points at real lessons, cards and test questions', () => {
+  const c = read('coverage'), topics = new Set(decks.flatMap(d => d.cards.map(k => `${d.id}:${k.topic}`)));
+  assert.equal(c.filter(x => !x.state).length, 19);
+  for (const x of c) {
+    for (const l of x.lessons) assert.ok(lessons.some(y => y.id === l), `${x.topic}: ${l}`);
+    for (const k of x.cards) assert.ok(topics.has(k), `${x.topic}: ${k}`);
+    for (const [n, q] of Object.entries(x.tests)) {
+      const nums = new Set(JSON.parse(readFileSync(new URL(`data/tests/${n}.json`, site))).filter(y => y.pts).map(y => parseInt(y.id)));
+      for (const p of q.split(', ')) { const [a, b = a] = p.split(' to ').map(Number); for (let k = a; k <= b; k++) assert.ok(nums.has(k), `${x.topic}: test ${n}, question ${k}`); }
+    }
+    if (!x.state) assert.ok(x.lessons.length && x.cards.length && Object.keys(x.tests).length, `county topic not fully covered: ${x.topic}`);
   }
 });
 test('each lesson has one short light line', () => {

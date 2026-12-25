@@ -208,6 +208,14 @@ test('every test fits a phone and its pictures are complete', async t => {
     assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('figure svg text')].filter(x => { const b = x.getBBox(), v = x.ownerSVGElement.viewBox.baseVal; return b.x < 0 || b.x + b.width > v.width; }).map(x => x.textContent)), []);
   }
 });
+test('the checklist lists topics and opens a lesson', async t => {
+  const p = await open(t, { hash: '#guide' });
+  await p.getByRole('link', { name: 'See the contest topic checklist' }).click();
+  await p.locator('.topics li').first().waitFor();
+  assert.match(await text(p, '.topics li >> nth=0'), /Flash cards: \d+[\s\S]*test 1/);
+  await p.locator('.topics a').first().click();
+  await p.waitForURL(/#guide-r1$/);
+});
 test('a full chapter opens from its lesson, jumps to a part and reveals answers', async t => {
   const p = await open(t, { hash: '#guide-r1' });
   await p.locator('.levels a').last().click();
@@ -220,7 +228,7 @@ test('a full chapter opens from its lesson, jumps to a part and reveals answers'
 for (const width of [360, 1280]) test(`no page scrolls sideways at ${width}px`, async t => {
   const p = await open(t, { width });
   const ids = JSON.parse(await readFile(new URL('../site/data/lessons.json', import.meta.url))).flatMap(l => [`guide-${l.id}${l.deep ? '-deep' : ''}`, ...(l.full ? [`guide-${l.id}-full`] : [])]);
-  for (const h of ['today', 'calendar', 'guide', 'cards', 'tests', ...ids]) {
+  for (const h of ['today', 'calendar', 'guide', 'coverage', 'cards', 'tests', ...ids]) {
     await p.goto(`${url}#${h}`);
     await p.waitForFunction(() => document.querySelector('h1'));
     if (h.endsWith('-full')) await p.locator('#part-0').waitFor();

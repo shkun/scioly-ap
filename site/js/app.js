@@ -108,7 +108,7 @@ function calendar() {
 }
 
 function guide() {
-  app.innerHTML = `<div class="wrap"><h1>Study guide</h1><p>Start with the short version of each lesson, then open <b>Go deeper</b> for contest-level detail. Lessons marked Bonus look to be state-level, so save them for last.</p><p>Want a full textbook? <a href="https://openstax.org/details/books/anatomy-and-physiology-2e">OpenStax Anatomy and Physiology</a> is free.</p></div>` + Object.entries(SYS).map(([k, v]) => `<section class="field ${k}"><div class="wrap"><h2>${v}</h2><ul class="lessons">${data.lessons.filter(l => l.s === k).map(l => `<li><a href="#guide-${l.id}">${esc(l.title)}<small>${l.bonus ? 'Bonus · ' : ''}${l.mins} minutes${l.deep ? ` + ${l.deepMins} deeper` : ''}${l.full ? ` · full chapter ${l.full}` : ''}</small></a></li>`).join('')}</ul></div></section>`).join('');
+  app.innerHTML = `<div class="wrap"><h1>Study guide</h1><p>Start with the short version of each lesson, then open <b>Go deeper</b> for contest-level detail. Lessons marked Bonus look to be state-level, so save them for last.</p><p>Want a full textbook? <a href="https://openstax.org/details/books/anatomy-and-physiology-2e">OpenStax Anatomy and Physiology</a> is free.</p><p><a class="btn" href="#coverage">See the contest topic checklist</a></p></div>` + Object.entries(SYS).map(([k, v]) => `<section class="field ${k}"><div class="wrap"><h2>${v}</h2><ul class="lessons">${data.lessons.filter(l => l.s === k).map(l => `<li><a href="#guide-${l.id}">${esc(l.title)}<small>${l.bonus ? 'Bonus · ' : ''}${l.mins} minutes${l.deep ? ` + ${l.deepMins} deeper` : ''}${l.full ? ` · full chapter ${l.full}` : ''}</small></a></li>`).join('')}</ul></div></section>`).join('');
 }
 const block = {
   p: t => `<p>${rich(t)}</p>`, h: t => `<h2>${esc(t)}</h2>`, sub: t => `<h3>${esc(t)}</h3>`, try: (q, a) => `<details class="try"><summary>Try it: ${esc(q)}</summary><p>${esc(a)}</p></details>`,
@@ -126,7 +126,7 @@ async function fullPage(l) {
   app.innerHTML = '<p class="wrap">Opening the full chapter…</p>';
   let f; try { f = await load(`full/${l.id}`); } catch { app.innerHTML = '<p class="wrap">The chapter did not load. Check your connection and refresh.</p>'; return; }
   if (location.hash !== `#guide-${l.id}-full`) return;
-  app.innerHTML = `<section class="field ${l.s}"><div class="wrap"><p><a href="#guide">Study guide</a> · ${SYS[l.s]}</p><h1>${esc(l.title)}</h1>${levels(l, '-full')}</div></section><div class="wrap ${l.s}"><article><p>You don’t have to read this in one sitting. Pick a part:</p><ol class="contents">${f.sections.map(([t], k) => `<li><button data-part="${k}">${esc(t)}</button></li>`).join('')}<li><button data-part="${f.sections.length}">Chapter questions</button></li></ol>${f.sections.map(([t, b], k) => `<section id="part-${k}"><h2>${esc(t)}</h2>${blocks(b)}</section>`).join('')}<section id="part-${f.sections.length}"><h2>Chapter questions</h2><p>Write your answers down first, then check.</p><ol class="quiz-list">${f.quiz.map(([q, a]) => `<li><details><summary>${esc(q)}</summary><p>${esc(a)}</p></details></li>`).join('')}</ol></section><p>Want another explanation? Read section <a href="${esc(f.book[1])}">${esc(f.book[0])}</a> in the free OpenStax textbook.</p><div class="row"><a class="btn fill" href="#today">${isParent() ? 'Back to progress' : 'Back to today'}</a><button id="up">Back to the top</button></div></article></div>`;
+  app.innerHTML = `<section class="field ${l.s}"><div class="wrap"><p><a href="#guide">Study guide</a> · ${SYS[l.s]}</p><h1>${esc(l.title)}</h1>${levels(l, '-full')}</div></section><div class="wrap ${l.s}"><article><p>You don’t have to read this in one sitting. Pick a part:</p><ol class="contents">${f.sections.map(([t], k) => `<li><button data-part="${k}">${esc(t)}</button></li>`).join('')}<li><button data-part="${f.sections.length}">Chapter questions</button></li></ol>${f.sections.map(([t, b], k) => `<section id="part-${k}"><h2>${esc(t)}</h2>${blocks(b)}</section>`).join('')}<section id="part-${f.sections.length}"><h2>Chapter questions</h2><p>Write your answers down first, then check.</p><ol class="quiz-list">${f.quiz.map(([q, a]) => `<li><details><summary>${esc(q)}</summary><p>${esc(a)}</p></details></li>`).join('')}</ol></section><p>Want another explanation? Read <a href="${esc(f.book[1])}">${esc(f.book[0])}</a> , which is free to read.</p><div class="row"><a class="btn fill" href="#today">${isParent() ? 'Back to progress' : 'Back to today'}</a><button id="up">Back to the top</button></div></article></div>`;
   app.querySelectorAll('[data-part]').forEach(b => b.onclick = () => $(`part-${b.dataset.part}`).scrollIntoView());
   $('up').onclick = () => scrollTo(0, 0);
 }
@@ -137,6 +137,15 @@ function lessonPage(arg) {
   const next = data.lessons[data.lessons.indexOf(l) + 1];
   app.innerHTML = `<section class="field ${l.s}"><div class="wrap"><p><a href="#guide">Study guide</a> · ${SYS[l.s]} · ${l.mins} minutes${l.bonus ? ' · Bonus, state-level' : ''}</p><h1>${esc(l.title)}</h1>${levels(l, deep ? '-deep' : '')}</div></section><div class="wrap ${l.s}"><article>${l.note ? `<p class="small">${esc(l.note)}</p>` : ''}${blocks(l.blocks)}<h2>Quick check</h2><p>Say your answer first, then tap to see it.</p>${checks(l.check)}${l.deep ? `<details id="deep" class="deep"${deep ? ' open' : ''}><summary>Go deeper<small>${l.deepMins} minutes of contest-level detail</small></summary><div>${blocks(l.deep)}<h2>Harder questions</h2>${checks(l.deepCheck)}</div></details>` : ''}<div class="row"><a class="btn fill" href="#today">${isParent() ? 'Back to progress' : 'Back to today'}</a>${next ? `<a class="btn" href="#guide-${next.id}">Next: ${esc(next.title)}</a>` : ''}</div></article></div>`;
   if (deep && $('deep')) requestAnimationFrame(() => $('deep').scrollIntoView());
+}
+
+async function coverage() {
+  let c; try { c = await load('coverage'); } catch { app.innerHTML = '<p class="wrap">The checklist did not load. Check your connection and refresh.</p>'; return; }
+  if (location.hash !== '#coverage') return;
+  const count = x => L.cardsIn(data.cards, 'all').filter(k => x.cards.includes(`${k.s}:${k.topic}`)).length;
+  const row = x => `<li><h3>${esc(x.topic)}</h3><p>Lessons: ${x.lessons.map(lesson).map(l => `<a href="#guide-${l.id}">${esc(l.title)}</a>${l.full ? ' (full chapter)' : ''}`).join(', ')}</p><p>Flash cards: ${count(x) || 'none yet'}</p><p>Test questions: ${Object.entries(x.tests).map(([n, q]) => `test ${n} (${esc(q)})`).join(', ') || 'none yet'}</p></li>`;
+  const part = (k, state) => c.filter(x => x.s === k && Boolean(x.state) === state).map(row).join('');
+  app.innerHTML = `<div class="wrap"><p><a href="#guide">Study guide</a></p><h1>Contest topic checklist</h1><p>Every topic on the 2027 Division B rules list, in our words, and where this site covers it. Check the <a href="https://www.soinc.org/sites/default/files/uploaded_files/Science_Olympiad_Div_B_Rules_2027_for_Web_Secured.pdf">official rules</a> for the exact wording.</p></div>` + ['r', 'd', 'i'].map(k => `<section class="field ${k}"><div class="wrap"><h2>${SYS[k]}</h2><ul class="topics">${part(k, false)}</ul><details class="state"><summary>State and national topics</summary><ul class="topics">${part(k, true)}</ul></details></div></section>`).join('');
 }
 
 const buildCards = () => { cards.list = L.cardsIn(data.cards, cards.deck).filter(c => !cards.hide || !L.isOn(kid().known, c.id)); cards.pos = 0; cards.open = false; };
@@ -233,10 +242,11 @@ const go = h => { location.hash = h; };
 function route() {
   stopClock(); app.oninput = null;
   const [page, ...rest] = location.hash.slice(1).split('-'), arg = rest.join('-');
-  bar(page === 'day' || !page ? 'today' : page === 'test' || page === 'review' ? 'tests' : page);
+  bar(page === 'day' || !page ? 'today' : page === 'test' || page === 'review' ? 'tests' : page === 'coverage' ? 'guide' : page);
   if (!state.who) pick();
   else if (page === 'calendar') calendar();
   else if (page === 'guide') arg ? lessonPage(arg) : guide();
+  else if (page === 'coverage') coverage();
   else if (page === 'cards') { cards.deck = deck(arg) ? arg : 'all'; buildCards(); cardPage(); }
   else if (page === 'tests') quiz.on ? testList() : tests();
   else if (page === 'test') testPage(Number(arg));

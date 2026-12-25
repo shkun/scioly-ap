@@ -41,7 +41,9 @@
 {"id":"r38","topic":"Gas exchange","q":"What does carbonic anhydrase do?","a":"Speeds carbon dioxide and water into carbonic acid, which becomes bicarbonate and hydrogen ions"},
 {"id":"r39","topic":"Gas exchange","q":"What is the Bohr effect?","a":"More acid and carbon dioxide shift the curve right, so more oxygen is released"},
 {"id":"r40","topic":"Gas exchange","q":"Why is carbon monoxide dangerous?","a":"It binds hemoglobin over 200 times more tightly than oxygen"},
-{"id":"r41","topic":"Gas exchange","q":"Why is fetal hemoglobin to the left?","a":"It holds oxygen more tightly, so it can take oxygen from the mother’s blood"}
+{"id":"r41","topic":"Gas exchange","q":"Why is fetal hemoglobin to the left?","a":"It holds oxygen more tightly, so it can take oxygen from the mother’s blood"},
+{"id":"r42","topic":"Conditions","q":"What makes breathing speed up in the first seconds of exercise?","a":"Signals from the brain and moving limbs, before blood gases change"},
+{"id":"r43","topic":"Conditions","q":"How does exercise shift the oxygen curve in working muscle?","a":"To the right, because muscle is warmer, more acidic and has more carbon dioxide"}
 ]},
 {"id":"d","name":"Digestive","cards":[
 {"id":"d0","topic":"Structure","q":"What is the path of food through the alimentary canal?","a":"Mouth, pharynx, esophagus, stomach, small intestine, large intestine, rectum, anus"},
@@ -85,7 +87,10 @@
 {"id":"d38","topic":"Hormones","q":"What does cholecystokinin (CCK) do?","a":"Makes the gallbladder contract and the pancreas release enzymes"},
 {"id":"d39","topic":"Hormones","q":"What does gastrin do?","a":"Increases stomach acid and churning"},
 {"id":"d40","topic":"Enzymes","q":"What activates trypsinogen?","a":"Enteropeptidase (enterokinase) in the duodenum"},
-{"id":"d41","topic":"Diseases","q":"Which hepatitis types spread through food or water?","a":"A and E"}
+{"id":"d41","topic":"Diseases","q":"Which hepatitis types spread through food or water?","a":"A and E"},
+{"id":"d42","topic":"Exercise and obesity","q":"Name three digestive problems that obesity makes more likely.","a":"Acid reflux, gallstones and fatty liver disease. Some cancers too."},
+{"id":"d43","topic":"Exercise and obesity","q":"Why can very hard exercise cause stomach cramps?","a":"Blood moves away from the gut to the muscles, and the stomach empties more slowly"},
+{"id":"d44","topic":"Exercise and obesity","q":"How does regular moderate exercise help the digestive system?","a":"It keeps food moving and lowers colon cancer risk"}
 ]},
 {"id":"i","name":"Immune","cards":[
 {"id":"i0","topic":"Organs","q":"Where are blood cells made, and where do B cells mature?","a":"Both happen in the bone marrow"},
