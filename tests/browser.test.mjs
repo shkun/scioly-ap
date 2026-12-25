@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { backend } from './fake-sheet.mjs';
+import { backend, grader } from './fake-sheet.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const types = { html: 'text/html', css: 'text/css', js: 'text/javascript', json: 'application/json' };
 let server, browser, url;
@@ -19,7 +19,7 @@ before(async () => {
 });
 after(async () => { await browser.close(); server.close(); });
 
-async function open(t, { day = '2027-01-05', width = 390, who = 'Atharva', hash = '', sheet = null } = {}) {
+async function open(t, { day = '2027-01-05', width = 390, who = 'Atharva', hash = '', sheet = null, grade = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height: 800 }, timezoneId: 'America/Los_Angeles' });
   t.after(() => ctx.close());
   const page = await ctx.newPage(), errors = [];
@@ -29,7 +29,8 @@ async function open(t, { day = '2027-01-05', width = 390, who = 'Atharva', hash 
   // Send the site's calls to the real script running on a pretend Sheet.
   // Tests never touch the real Sheet: its address is replaced here, and blocked as a backstop.
   await page.route('https://script.google.com/**', r => { errors.push('A test tried to reach the real Sheet'); return r.abort(); });
-  await page.route('**/data/settings.json', async r => { const j = await (await r.fetch()).json(); await r.fulfill({ json: { ...j, sample: !sheet, api: sheet ? 'https://sheet.test/exec' : null } }); });
+  await page.route('**/data/settings.json', async r => { const j = await (await r.fetch()).json(); await r.fulfill({ json: { ...j, sample: !sheet, api: sheet ? 'https://sheet.test/exec' : null, testsApi: grade ? 'https://grade.test/exec' : null } }); });
+  if (grade) await page.route('https://grade.test/**', r => grade.down ? r.abort() : r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: r.request().method() === 'POST' ? grade.post(r.request().postData()) : grade.get(new URL(r.request().url()).searchParams.get('attempt')) }));
   if (sheet) await page.route('https://sheet.test/**', r => sheet.down ? r.abort() : r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: r.request().method() === 'POST' ? sheet.post(r.request().postData()) : sheet.get() }));
   await page.clock.setFixedTime(new Date(`${day}T17:00:00-08:00`));
   await page.goto(url + hash);
@@ -137,6 +138,69 @@ test('a weekly task opens the deeper part of a lesson', async t => {
   await p.getByRole('link', { name: 'Read', exact: true }).click();
   await p.waitForURL(/#guide-r1-deep$/);
   await p.getByRole('heading', { name: 'Upper airway up close' }).waitFor();
+});
+test('take a test: answer, leave, come back, hand in, see results', async t => {
+  const grade = grader(), p = await open(t, { grade, hash: '#test-2' });
+  await p.locator('#start').click();
+  await p.locator('#q-1 .opt').first().click();
+  await p.locator('#in-25a').fill('42');
+  await p.locator('#in-27').fill('My reason');
+  assert.match(await text(p, '#count'), /^3 of 46/);
+  await p.reload();
+  await p.locator('#in-27').waitFor();
+  assert.equal(await p.locator('#in-27').inputValue(), 'My reason');
+  assert.ok(await p.locator('#q-1 input').first().isChecked());
+  await p.locator('[data-m="29"]').first().selectOption({ index: 1 });
+  await p.locator('#finish').click();
+  assert.match(await text(p, '#end'), /43 questions not finished/);
+  await p.locator('#send').click();
+  await p.getByRole('heading', { name: '3 of 60 points' }).waitFor();
+  assert.match(await text(p, '.hero, .field >> nth=0'), /1 written answer still to be graded/);
+  assert.equal(grade.get().attempts.length, 1);
+  await p.goto(`${url}#tests`);
+  await p.getByText('Score: 3 of 60').waitFor();
+});
+test('if handing in fails, nothing is lost and a second try counts once', async t => {
+  const grade = grader(), p = await open(t, { grade, hash: '#test-3' });
+  await p.locator('#start').click();
+  await p.locator('#in-27').fill('Keep me');
+  grade.down = true;
+  await p.locator('#send').click();
+  await p.getByText('Your answers are safe').waitFor();
+  grade.down = false;
+  await p.locator('#send').click();
+  await p.getByRole('heading', { name: /of 60 points/ }).waitFor();
+  assert.equal(grade.get().attempts.length, 1);
+  assert.equal(grade.book['To grade'].rows[1][5], 'Keep me');
+});
+test('a parent sees the first score, what is left to grade, and the answers', async t => {
+  const grade = grader();
+  grade.post({ id: 'firsttry1', kid: 'Kridoy', test: 2, answers: { 1: 'A', 2: 'A', 27: 'Because' } });
+  grade.post({ id: 'secondtry2', kid: 'Kridoy', test: 2, answers: { 1: 'A' } });
+  const p = await open(t, { who: 'Parent', sheet: backend(), grade });
+  const row = p.locator('.report >> nth=1').locator('.scores li >> nth=1');
+  await until(async () => /2\/60[\s\S]*1 to grade[\s\S]*Retake 1/.test(await row.innerText()), 'scores missing');
+  await row.getByRole('link').click();
+  await p.getByText('You said: Because').waitFor();
+});
+test('each kid has his own unfinished test', async t => {
+  const p = await open(t, { grade: grader(), hash: '#test-2' });
+  await p.locator('#start').click();
+  await p.locator('#in-27').fill('Mine');
+  await p.locator('#who').click();
+  await p.getByRole('button', { name: 'Kridoy' }).click();
+  await p.goto(`${url}#test-2`);
+  await p.locator('#start').waitFor();
+});
+test('every test fits a phone and its pictures are complete', async t => {
+  const p = await open(t, { grade: grader(), width: 360 });
+  for (const n of [1, 2, 3, 4]) {
+    await p.goto(`${url}#test-${n}`);
+    await p.locator('#start').click();
+    await p.locator('#send').waitFor();
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `test ${n}`);
+    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('figure svg text')].filter(x => { const b = x.getBBox(), v = x.ownerSVGElement.viewBox.baseVal; return b.x < 0 || b.x + b.width > v.width; }).map(x => x.textContent)), []);
+  }
 });
 for (const width of [360, 1280]) test(`no page scrolls sideways at ${width}px`, async t => {
   const p = await open(t, { width });

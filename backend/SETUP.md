@@ -10,3 +10,11 @@
 After changing `Code.gs` later: Deploy > Manage deployments > pencil > Version: New version > Deploy. This keeps the same URL.
 
 Answer keys never go in this Sheet. They get their own private one.
+
+## Online tests
+
+`Tests.gs` belongs in the private Sheet that holds the answer keys. Open that Sheet and repeat steps 2 to 5 with `Tests.gs`, then put its address in `settings.json` as `"testsApi"`.
+
+To grade written answers, open the "To grade" tab and type points in the last column. Scores on the site update by themselves.
+
+To add a test: put the questions, without answers, in `site/data/tests/`, list it in `settings.json`, and add its answers to the first tab of the private Sheet.

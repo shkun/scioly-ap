@@ -49,7 +49,23 @@ test('no answer key is stored in the public site', () => {
     assert.doesNotMatch(readFileSync(`${f.parentPath}/${f.name}`, 'utf8'), /answer key|"correct"|"answerKey"/i, f.name);
   }
 });
+test('online tests add up, are well formed and hold no answers', () => {
+  const allowed = new Set(['id', 'sec', 'type', 'pts', 'q', 'opts', 'items', 'unit', 'fig', 'table', 'star']);
+  for (const t of settings.tests) {
+    const qs = JSON.parse(readFileSync(new URL(`data/tests/${t.n}.json`, site)));
+    unique(qs.map(q => q.id));
+    assert.equal(qs.reduce((n, q) => n + (q.pts ?? 0), 0), t.points, `test ${t.n}`);
+    for (const q of qs) {
+      for (const k in q) assert.ok(allowed.has(k), `test ${t.n}, question ${q.id} has "${k}"`);
+      assert.ok(['info', 'mc', 'num', 'match', 'text'].includes(q.type) && 'rdi'.includes(q.sec), q.id);
+      if (q.fig) assert.ok(figures[q.fig], q.fig);
+      if (q.type === 'match') { unique(q.items); unique(q.opts); }
+    }
+  }
+});
 test('the live site uses the Sheet, not sample numbers', () => {
   assert.equal(settings.sample, false);
+  assert.notEqual(settings.api, settings.testsApi);
+  assert.match(settings.testsApi, /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/);
   assert.match(settings.api, /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/);
 });
