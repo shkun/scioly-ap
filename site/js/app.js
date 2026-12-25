@@ -28,18 +28,20 @@ async function pull() {
 }
 const PARENT = 'Parent', isParent = () => state.who === PARENT, nobody = L.blankKid();
 const kid = () => isParent() ? nobody : state.kids[state.who] ??= L.blankKid();
+// The Google scripts store progress under the entries in `kids`. `names` changes only what people see.
+const label = id => data.settings.names?.[id] ?? id;
 const lesson = id => data.lessons.find(l => l.id === id);
 const deck = id => data.cards.find(d => d.id === id);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
 function bar(page) {
   const tabs = [['today', isParent() ? 'Progress' : 'Today'], ['calendar', 'Calendar'], ['guide', 'Guide'], ...(isParent() ? [] : [['cards', 'Cards']]), ['tests', 'Tests']];
-  $('bar').innerHTML = `<b>Anatomy study crew</b>${state.who ? `<nav aria-label="Main">${tabs.map(([h, t]) => `<a href="#${h}"${h === page ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav><button id="who" aria-label="Switch person. Now ${esc(state.who)}">${esc(state.who)}</button>` : ''}`;
+  $('bar').innerHTML = `<b>Anatomy study crew</b>${state.who ? `<nav aria-label="Main">${tabs.map(([h, t]) => `<a href="#${h}"${h === page ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav><button id="who" aria-label="Switch person. Now ${esc(label(state.who))}">${esc(label(state.who))}</button>` : ''}`;
   if ($('who')) $('who').onclick = () => { if (sync.waiting) sync.now(state.who, kid()); state.who = null; keep(); route(); };
 }
 
 function pick() {
-  app.innerHTML = `<section class="field t"><div class="wrap hero"><div><h1>Who’s here today?</h1><p>Pick your name to start.</p><div class="kids">${data.settings.kids.map(k => `<button class="fill" data-kid="${esc(k)}">${esc(k)}</button>`).join('')}<button id="parent" data-kid="${PARENT}">Parent</button></div></div>${body('t')}</div></section>`;
+  app.innerHTML = `<section class="field t"><div class="wrap hero"><div><h1>Who’s here today?</h1><p>Pick your name to start.</p><div class="kids">${data.settings.kids.map(k => `<button class="fill" data-kid="${esc(k)}">${esc(label(k))}</button>`).join('')}<button id="parent" data-kid="${PARENT}">Parent</button></div></div>${body('t')}</div></section>`;
   app.querySelectorAll('[data-kid]').forEach(b => b.onclick = () => { state.who = b.dataset.kid; kid(); keep(); shared = null; history.replaceState(null, '', '#today'); route(); pull(); });
 }
 
@@ -60,7 +62,7 @@ function progress() {
   const one = name => {
     const k = (s ?? (shared ? { kids: shared } : state)).kids[name] ?? L.blankKid(), x = L.summary(data, k, now), week = x.days.slice(-7);
     if (tries) x.scores = x.scores.map(t => { const all = Q.triesOf(tries, name, t.n), one = all[0]; return one ? { n: t.n, of: one.of, got: one.got, pending: one.pending, id: one.id, retake: all.length > 1 ? all.at(-1).got : null } : { ...t, got: null }; });
-    return `<section class="report" aria-label="${esc(name)}"><h2>${esc(name)}</h2>
+    return `<section class="report" aria-label="${esc(label(name))}"><h2>${esc(label(name))}</h2>
 <p class="big">${x.today ? `<strong>${x.today.done} of ${x.today.total}</strong> tasks done today` : `Study plan starts ${L.nice(first)}`}</p>
 ${week.length ? `<div><h3>Last ${plural(week.length, 'day')}</h3><ol class="week">${week.map(d => `<li class="${d.state}" aria-label="${L.nice(d.day)}: ${word[d.state]}"><b>${mark[d.state]}</b>${L.nice(d.day, { weekday: 'short' })}</li>`).join('')}</ol><p class="small">${x.full} of ${plural(x.days.length, 'day')} fully done since the start</p></div>` : ''}
 <div><h3>Cards known: ${x.known} of ${x.cards}</h3><ul class="decks-known">${x.decks.map(d => `<li class="${d.id}"><span>${d.name}</span><span class="meter"><i style="width:${100 * d.known / d.total}%"></i></span><span>${d.known}/${d.total}</span></li>`).join('')}</ul>${x.weak ? `<p class="small">Fewest known: <b>${x.weak}</b></p>` : ''}</div>
@@ -106,10 +108,11 @@ function calendar() {
 }
 
 function guide() {
-  app.innerHTML = `<div class="wrap"><h1>Study guide</h1><p>Start with the short version of each lesson, then open <b>Go deeper</b> for contest-level detail. Lessons marked Bonus look to be state-level, so save them for last.</p><p>Want a full textbook? <a href="https://openstax.org/details/books/anatomy-and-physiology-2e">OpenStax Anatomy and Physiology</a> is free.</p></div>` + Object.entries(SYS).map(([k, v]) => `<section class="field ${k}"><div class="wrap"><h2>${v}</h2><ul class="lessons">${data.lessons.filter(l => l.s === k).map(l => `<li><a href="#guide-${l.id}">${esc(l.title)}<small>${l.bonus ? 'Bonus · ' : ''}${l.mins} minutes${l.deep ? ` + ${l.deepMins} deeper` : ''}</small></a></li>`).join('')}</ul></div></section>`).join('');
+  app.innerHTML = `<div class="wrap"><h1>Study guide</h1><p>Start with the short version of each lesson, then open <b>Go deeper</b> for contest-level detail. Lessons marked Bonus look to be state-level, so save them for last.</p><p>Want a full textbook? <a href="https://openstax.org/details/books/anatomy-and-physiology-2e">OpenStax Anatomy and Physiology</a> is free.</p></div>` + Object.entries(SYS).map(([k, v]) => `<section class="field ${k}"><div class="wrap"><h2>${v}</h2><ul class="lessons">${data.lessons.filter(l => l.s === k).map(l => `<li><a href="#guide-${l.id}">${esc(l.title)}<small>${l.bonus ? 'Bonus · ' : ''}${l.mins} minutes${l.deep ? ` + ${l.deepMins} deeper` : ''}${l.full ? ` · full chapter ${l.full}` : ''}</small></a></li>`).join('')}</ul></div></section>`).join('');
 }
 const block = {
-  p: t => `<p>${rich(t)}</p>`, h: t => `<h2>${esc(t)}</h2>`, key: t => `<p class="key-fact">${rich(t)}</p>`,
+  p: t => `<p>${rich(t)}</p>`, h: t => `<h2>${esc(t)}</h2>`, sub: t => `<h3>${esc(t)}</h3>`, try: (q, a) => `<details class="try"><summary>Try it: ${esc(q)}</summary><p>${esc(a)}</p></details>`,
+  key: t => `<p class="key-fact">${rich(t)}</p>`,
   fun: t => `<p class="fun">${cell()}<span>${esc(t)}</span></p>`,
   ul: (...x) => `<ul>${x.map(t => `<li>${rich(t)}</li>`).join('')}</ul>`, ol: (...x) => `<ol>${x.map(t => `<li>${rich(t)}</li>`).join('')}</ol>`,
   label: s => `<h2>Name the parts</h2><figure class="label">${labelBody(s)}</figure><details><summary>Show the names</summary><ol>${parts[s].map(x => `<li>${x[2]}</li>`).join('')}</ol></details>`,
@@ -118,11 +121,21 @@ const block = {
 };
 const blocks = l => l.map(([k, ...x]) => block[k](...x)).join('');
 const checks = l => l.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+const levels = (l, now) => l.full ? `<nav class="levels" aria-label="How much detail">${[['', 'Short', l.mins], ['-deep', 'Deep', l.deepMins], ['-full', 'Full', l.full]].map(([h, t, m]) => `<a class="btn" href="#guide-${l.id}${h}"${h === now ? ' aria-current="page"' : ''}>${t}<small>${m} min</small></a>`).join('')}</nav>` : '';
+async function fullPage(l) {
+  app.innerHTML = '<p class="wrap">Opening the full chapter…</p>';
+  let f; try { f = await load(`full/${l.id}`); } catch { app.innerHTML = '<p class="wrap">The chapter did not load. Check your connection and refresh.</p>'; return; }
+  if (location.hash !== `#guide-${l.id}-full`) return;
+  app.innerHTML = `<section class="field ${l.s}"><div class="wrap"><p><a href="#guide">Study guide</a> · ${SYS[l.s]}</p><h1>${esc(l.title)}</h1>${levels(l, '-full')}</div></section><div class="wrap ${l.s}"><article><p>You don’t have to read this in one sitting. Pick a part:</p><ol class="contents">${f.sections.map(([t], k) => `<li><button data-part="${k}">${esc(t)}</button></li>`).join('')}<li><button data-part="${f.sections.length}">Chapter questions</button></li></ol>${f.sections.map(([t, b], k) => `<section id="part-${k}"><h2>${esc(t)}</h2>${blocks(b)}</section>`).join('')}<section id="part-${f.sections.length}"><h2>Chapter questions</h2><p>Write your answers down first, then check.</p><ol class="quiz-list">${f.quiz.map(([q, a]) => `<li><details><summary>${esc(q)}</summary><p>${esc(a)}</p></details></li>`).join('')}</ol></section><p>Want another explanation? Read section <a href="${esc(f.book[1])}">${esc(f.book[0])}</a> in the free OpenStax textbook.</p><div class="row"><a class="btn fill" href="#today">${isParent() ? 'Back to progress' : 'Back to today'}</a><button id="up">Back to the top</button></div></article></div>`;
+  app.querySelectorAll('[data-part]').forEach(b => b.onclick = () => $(`part-${b.dataset.part}`).scrollIntoView());
+  $('up').onclick = () => scrollTo(0, 0);
+}
 function lessonPage(arg) {
   const [id, deep] = arg.split('-');
   const l = lesson(id); if (!l) return go('guide');
+  if (deep === 'full' && l.full) return fullPage(l);
   const next = data.lessons[data.lessons.indexOf(l) + 1];
-  app.innerHTML = `<section class="field ${l.s}"><div class="wrap"><p><a href="#guide">Study guide</a> · ${SYS[l.s]} · ${l.mins} minutes${l.bonus ? ' · Bonus, state-level' : ''}</p><h1>${esc(l.title)}</h1></div></section><div class="wrap ${l.s}"><article>${l.note ? `<p class="small">${esc(l.note)}</p>` : ''}${blocks(l.blocks)}<h2>Quick check</h2><p>Say your answer first, then tap to see it.</p>${checks(l.check)}${l.deep ? `<details id="deep" class="deep"${deep ? ' open' : ''}><summary>Go deeper<small>${l.deepMins} minutes of contest-level detail</small></summary><div>${blocks(l.deep)}<h2>Harder questions</h2>${checks(l.deepCheck)}</div></details>` : ''}<div class="row"><a class="btn fill" href="#today">${isParent() ? 'Back to progress' : 'Back to today'}</a>${next ? `<a class="btn" href="#guide-${next.id}">Next: ${esc(next.title)}</a>` : ''}</div></article></div>`;
+  app.innerHTML = `<section class="field ${l.s}"><div class="wrap"><p><a href="#guide">Study guide</a> · ${SYS[l.s]} · ${l.mins} minutes${l.bonus ? ' · Bonus, state-level' : ''}</p><h1>${esc(l.title)}</h1>${levels(l, deep ? '-deep' : '')}</div></section><div class="wrap ${l.s}"><article>${l.note ? `<p class="small">${esc(l.note)}</p>` : ''}${blocks(l.blocks)}<h2>Quick check</h2><p>Say your answer first, then tap to see it.</p>${checks(l.check)}${l.deep ? `<details id="deep" class="deep"${deep ? ' open' : ''}><summary>Go deeper<small>${l.deepMins} minutes of contest-level detail</small></summary><div>${blocks(l.deep)}<h2>Harder questions</h2>${checks(l.deepCheck)}</div></details>` : ''}<div class="row"><a class="btn fill" href="#today">${isParent() ? 'Back to progress' : 'Back to today'}</a>${next ? `<a class="btn" href="#guide-${next.id}">Next: ${esc(next.title)}</a>` : ''}</div></article></div>`;
   if (deep && $('deep')) requestAnimationFrame(() => $('deep').scrollIntoView());
 }
 
@@ -212,7 +225,7 @@ async function reviewPage(id) {
     const r = reviews[id] ?? await quiz.review(id), qs = await load(`tests/${r.test}`), by = Object.fromEntries(r.questions.map(q => [q.id, q]));
     delete reviews[id]; // next time, ask again: a parent may have graded more
     if (location.hash !== `#review-${id}`) return;
-    app.innerHTML = `<section class="field t"><div class="wrap"><p>${esc(r.kid)} · Practice test ${r.test}${r.tries > 1 ? ` · Try ${r.tries}` : ''}</p><h1>${Q.points(r.got)} of ${r.of} points</h1><p>${r.pending ? `${plural(r.pending, 'written answer')} still to be graded, so this score can go up.` : 'All graded.'} Time: ${plural(r.minutes, 'minute')}.</p></div></section>${['r', 'd', 'i'].map(s => { const part = qs.filter(q => q.sec === s && Q.scored(q)).map(q => by[q.id]).filter(Boolean); return `<section class="part ${s}"><h2 class="field"><span>${SYS[s]}<small>${Q.points(part.reduce((x, q) => x + (q.got ?? 0), 0))} of ${part.reduce((x, q) => x + q.pts, 0)}${part.some(q => q.got === null) ? ' so far' : ''}</small></span></h2><div class="wrap">${qs.filter(q => q.sec === s).map(q => Q.marked(q, by[q.id])).join('')}</div></section>`; }).join('')}<div class="wrap"><a class="btn fill" href="#${isParent() ? 'today' : 'tests'}">${isParent() ? 'Back to progress' : 'Back to tests'}</a></div>`;
+    app.innerHTML = `<section class="field t"><div class="wrap"><p>${esc(label(r.kid))} · Practice test ${r.test}${r.tries > 1 ? ` · Try ${r.tries}` : ''}</p><h1>${Q.points(r.got)} of ${r.of} points</h1><p>${r.pending ? `${plural(r.pending, 'written answer')} still to be graded, so this score can go up.` : 'All graded.'} Time: ${plural(r.minutes, 'minute')}.</p></div></section>${['r', 'd', 'i'].map(s => { const part = qs.filter(q => q.sec === s && Q.scored(q)).map(q => by[q.id]).filter(Boolean); return `<section class="part ${s}"><h2 class="field"><span>${SYS[s]}<small>${Q.points(part.reduce((x, q) => x + (q.got ?? 0), 0))} of ${part.reduce((x, q) => x + q.pts, 0)}${part.some(q => q.got === null) ? ' so far' : ''}</small></span></h2><div class="wrap">${qs.filter(q => q.sec === s).map(q => Q.marked(q, by[q.id])).join('')}</div></section>`; }).join('')}<div class="wrap"><a class="btn fill" href="#${isParent() ? 'today' : 'tests'}">${isParent() ? 'Back to progress' : 'Back to tests'}</a></div>`;
   } catch (e) { console.error(e); if (location.hash === `#review-${id}`) app.innerHTML = '<p class="wrap">The results did not load. Check your connection and refresh.</p>'; }
 }
 

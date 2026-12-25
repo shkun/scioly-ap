@@ -43,9 +43,9 @@ const text = (p, s) => p.locator(s).innerText();
 test('pick a name, no password, and it is remembered', async t => {
   const p = await open(t, { who: null });
   assert.equal(await p.locator('input[type=password]').count(), 0);
-  await p.getByRole('button', { name: 'Kridoy' }).click();
+  await p.getByRole('button', { name: 'Kriday' }).click();
   await p.reload();
-  assert.equal(await text(p, '#who'), 'Kridoy');
+  assert.equal(await text(p, '#who'), 'Kriday');
 });
 test('today shows the right lesson and countdown', async t => {
   const p = await open(t);
@@ -63,7 +63,7 @@ test('ticks are saved separately for each kid', async t => {
   await p.reload();
   assert.ok(await p.locator('#k0').isChecked());
   await p.locator('#who').click();
-  await p.getByRole('button', { name: 'Kridoy' }).click();
+  await p.getByRole('button', { name: 'Kriday' }).click();
   assert.equal(await p.locator('#k0').isChecked(), false);
 });
 test('calendar highlights the event and opens a day', async t => {
@@ -95,7 +95,7 @@ test('a task opens its lesson, and the quick check reveals an answer', async t =
 });
 test('parent sees both kids and cannot tick their tasks', async t => {
   const p = await open(t, { who: 'Parent' });
-  assert.deepEqual(await p.locator('.report h2').allInnerTexts(), ['Atharva', 'Kridoy']);
+  assert.deepEqual(await p.locator('.report h2').allInnerTexts(), ['Atharva', 'Kriday']);
   assert.equal(await p.locator('.decks-known').count(), 2);
   await p.goto(`${url}#day-2027-01-05`);
   await p.getByRole('heading', { name: 'Enzymes' }).waitFor();
@@ -183,12 +183,18 @@ test('a parent sees the first score, what is left to grade, and the answers', as
   await row.getByRole('link').click();
   await p.getByText('You said: Because').waitFor();
 });
+test('a changed display name still saves under the original one', async t => {
+  const sheet = backend(), p = await open(t, { sheet, who: 'Kriday' });
+  assert.doesNotMatch(await p.locator('body').innerText(), /Kridoy/);
+  await p.locator('#k0').check();
+  await until(() => sheet.get().kids.Kridoy.done['2027-01-05:0'] > 0, 'not saved');
+});
 test('each kid has his own unfinished test', async t => {
   const p = await open(t, { grade: grader(), hash: '#test-2' });
   await p.locator('#start').click();
   await p.locator('#in-27').fill('Mine');
   await p.locator('#who').click();
-  await p.getByRole('button', { name: 'Kridoy' }).click();
+  await p.getByRole('button', { name: 'Kriday' }).click();
   await p.goto(`${url}#test-2`);
   await p.locator('#start').waitFor();
 });
@@ -202,12 +208,22 @@ test('every test fits a phone and its pictures are complete', async t => {
     assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll('figure svg text')].filter(x => { const b = x.getBBox(), v = x.ownerSVGElement.viewBox.baseVal; return b.x < 0 || b.x + b.width > v.width; }).map(x => x.textContent)), []);
   }
 });
+test('a full chapter opens from its lesson, jumps to a part and reveals answers', async t => {
+  const p = await open(t, { hash: '#guide-r1' });
+  await p.locator('.levels a').last().click();
+  await p.waitForURL(/#guide-r1-full$/);
+  await p.locator('[data-part="3"]').click();
+  await until(() => p.locator('#part-3').evaluate(e => Math.abs(e.getBoundingClientRect().top) < 60), 'did not jump');
+  await p.locator('#part-3 .try summary').first().click();
+  assert.ok(await p.locator('#part-3 .try p').first().isVisible());
+});
 for (const width of [360, 1280]) test(`no page scrolls sideways at ${width}px`, async t => {
   const p = await open(t, { width });
-  const ids = JSON.parse(await readFile(new URL('../site/data/lessons.json', import.meta.url))).map(l => `guide-${l.id}${l.deep ? '-deep' : ''}`);
+  const ids = JSON.parse(await readFile(new URL('../site/data/lessons.json', import.meta.url))).flatMap(l => [`guide-${l.id}${l.deep ? '-deep' : ''}`, ...(l.full ? [`guide-${l.id}-full`] : [])]);
   for (const h of ['today', 'calendar', 'guide', 'cards', 'tests', ...ids]) {
     await p.goto(`${url}#${h}`);
     await p.waitForFunction(() => document.querySelector('h1'));
+    if (h.endsWith('-full')) await p.locator('#part-0').waitFor();
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), h);
     const cut = await p.evaluate(() => [...document.querySelectorAll('figure:not(.label) svg text')].filter(x => { const b = x.getBBox(), v = x.ownerSVGElement.viewBox.baseVal; return b.x < 0 || b.x + b.width > v.width; }).map(x => x.textContent));
     assert.deepEqual(cut, [], `${h}: label cut off`);

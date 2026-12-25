@@ -39,6 +39,20 @@ test('key dates are real, in order and inside the plan', () => {
   }
 });
 test('every lesson except a bonus is used in the plan', () => { const s = JSON.stringify(plan); for (const l of lessons.filter(l => !l.bonus)) assert.ok(s.includes(`"${l.id}"`), l.id); });
+test('full chapters are complete and credit the textbook only as a link', () => {
+  for (const l of lessons.filter(l => l.full)) {
+    const f = JSON.parse(readFileSync(new URL(`data/full/${l.id}.json`, site)));
+    assert.equal(f.mins, l.full);
+    assert.ok(f.sections.length >= 5 && f.quiz.length >= 10, l.id);
+    assert.match(f.book[1], /^https:\/\/openstax\.org\/books\//);
+    for (const [title, blocks] of f.sections) for (const [k, a, rows] of blocks) {
+      assert.ok(['p', 'sub', 'ul', 'ol', 'table', 'fig', 'key', 'fun', 'try'].includes(k), `${title} ${k}`);
+      if (k === 'fig') assert.ok(figures[a], a);
+      if (k === 'table') for (const r of rows) assert.equal(r.length, a.length, `${title}: ${r[0]}`);
+      if (k === 'try') assert.ok(a && rows, title);
+    }
+  }
+});
 test('each lesson has one short light line', () => {
   for (const l of lessons) { const f = l.blocks.filter(b => b[0] === 'fun'); assert.equal(f.length, 1, l.id); assert.ok(f[0][1].length <= 110, l.id); }
 });

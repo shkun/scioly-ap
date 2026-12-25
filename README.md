@@ -8,7 +8,7 @@ Edit the files in `site/data`, then run `npm test`.
 
 | File | Holds |
 | --- | --- |
-| `settings.json` | Nicknames, key dates, test list |
+| `settings.json` | Nicknames, key dates, test list. To change a displayed name, use `names`; the entries in `kids` must match `KIDS` in both Google scripts |
 | `plan.json` | Daily tasks, then weekly themes |
 | `lessons.json` | Study guide lessons |
 | `cards.json` | Flash card decks |

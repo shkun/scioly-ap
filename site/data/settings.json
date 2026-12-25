@@ -1,5 +1,6 @@
 {
   "kids": ["Atharva", "Kridoy"],
+  "names": {"Kridoy": "Kriday"},
   "sample": false,
   "api": "https://script.google.com/macros/s/AKfycbyUfJ2tLpNUWf8odbUANfjcmWZlo0op4-xiowhKZJeUdUo3OG57UOedkEWOZ0Z2Dda5uA/exec",
   "testsApi": "https://script.google.com/macros/s/AKfycbzxto364ZPN7dDjCNbJsYTpXK0Yg069hbDIsFMcixyTNqer1BhX8kJw4c7ocgcM4ue1/exec",
