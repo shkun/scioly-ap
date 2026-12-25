@@ -43,7 +43,15 @@
 {"id":"r40","topic":"Gas exchange","q":"Why is carbon monoxide dangerous?","a":"It binds hemoglobin over 200 times more tightly than oxygen"},
 {"id":"r41","topic":"Gas exchange","q":"Why is fetal hemoglobin to the left?","a":"It holds oxygen more tightly, so it can take oxygen from the mother’s blood"},
 {"id":"r42","topic":"Conditions","q":"What makes breathing speed up in the first seconds of exercise?","a":"Signals from the brain and moving limbs, before blood gases change"},
-{"id":"r43","topic":"Conditions","q":"How does exercise shift the oxygen curve in working muscle?","a":"To the right, because muscle is warmer, more acidic and has more carbon dioxide"}
+{"id":"r43","topic":"Conditions","q":"How does exercise shift the oxygen curve in working muscle?","a":"To the right, because muscle is warmer, more acidic and has more carbon dioxide"},
+{"id":"r44","topic":"Breathing patterns","q":"What is eupnea?","a":"Normal, quiet breathing"},
+{"id":"r45","topic":"Breathing patterns","q":"Tachypnea or bradypnea: which one is slow?","a":"Bradypnea. Tachypnea is fast."},
+{"id":"r46","topic":"Breathing patterns","q":"How do hyperpnea and hyperventilation differ?","a":"Hyperpnea matches the body’s need, as in exercise. Hyperventilation is more than the body needs, so blood carbon dioxide falls."},
+{"id":"r47","topic":"Breathing patterns","q":"What happens to blood carbon dioxide in hypoventilation?","a":"It rises, because too little is breathed out"},
+{"id":"r48","topic":"Breathing patterns","q":"What is orthopnea, and which disease is a common cause?","a":"Trouble breathing while lying flat. Heart failure."},
+{"id":"r49","topic":"Breathing patterns","q":"Describe Kussmaul breathing and one cause.","a":"Deep, labored breathing when blood is too acidic, as in untreated diabetes"},
+{"id":"r50","topic":"Breathing patterns","q":"Describe Cheyne-Stokes breathing.","a":"Breaths grow, then shrink, then stop, and the cycle repeats"},
+{"id":"r51","topic":"Breathing patterns","q":"A resting adult takes 28 breaths per minute. Which term fits?","a":"Tachypnea. About 12 to 20 is typical at rest."}
 ]},
 {"id":"d","name":"Digestive","cards":[
 {"id":"d0","topic":"Structure","q":"What is the path of food through the alimentary canal?","a":"Mouth, pharynx, esophagus, stomach, small intestine, large intestine, rectum, anus"},
