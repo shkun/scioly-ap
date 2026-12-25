@@ -39,7 +39,7 @@ function bar(page) {
 
 function pick() {
   app.innerHTML = `<section class="field t"><div class="wrap hero"><div><h1>Who’s here today?</h1><p>Pick your name to start.</p><div class="kids">${data.settings.kids.map(k => `<button class="fill" data-kid="${esc(k)}">${esc(k)}</button>`).join('')}<button id="parent" data-kid="${PARENT}">Parent</button></div></div>${body('t')}</div></section>`;
-  app.querySelectorAll('[data-kid]').forEach(b => b.onclick = () => { state.who = b.dataset.kid; kid(); keep(); shared = null; route(); pull(); });
+  app.querySelectorAll('[data-kid]').forEach(b => b.onclick = () => { state.who = b.dataset.kid; kid(); keep(); shared = null; history.replaceState(null, '', '#today'); route(); pull(); });
 }
 
 const taskView = {

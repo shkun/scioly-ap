@@ -85,7 +85,7 @@ figure{margin:0}figure svg{width:100%;min-width:500px;height:auto;display:block}
 #card{min-height:min(48svh,400px);width:100%;border:0;border-radius:24px;background:var(--card);color:var(--ink);padding:22px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:16px;text-align:left}
 #card.turn{animation:turn .28s}@keyframes turn{from{transform:perspective(900px) rotateY(80deg)}}
 #card span{font-size:clamp(22px,5.4vw,32px);line-height:1.25;font-weight:800;overflow-wrap:anywhere}#card span.a{font-weight:600;font-size:clamp(19px,4.6vw,26px)}
-.decks{position:relative}@media(max-width:759px){.decks{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:4px 16px}.decks button{flex:none}#card{min-height:300px}}
+.decks{position:relative}@media(max-width:759px){.decks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px}.decks button{flex:none}#card{min-height:300px}}
 .half{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cards .meter{background:color-mix(in srgb,var(--ink) 22%,transparent)}
 .kids{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.kids button{min-height:84px;font-size:26px;font-weight:800}.kids #parent{grid-column:1/-1;background:var(--card);border-color:var(--card)}

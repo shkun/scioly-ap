@@ -34,6 +34,7 @@ async function open(t, { day = '2027-01-05', width = 390, who = 'Atharva', hash 
   await page.clock.setFixedTime(new Date(`${day}T17:00:00-08:00`));
   await page.goto(url + hash);
   if (who) await page.getByRole('button', { name: who }).click();
+  if (who && hash) await page.goto(url + hash);
   return page;
 }
 const text = (p, s) => p.locator(s).innerText();
@@ -98,6 +99,14 @@ test('parent sees both kids and cannot tick their tasks', async t => {
   await p.goto(`${url}#day-2027-01-05`);
   await p.getByRole('heading', { name: 'Enzymes' }).waitFor();
   assert.equal(await p.locator('input').count(), 0);
+});
+test('switching person always starts at the first page', async t => {
+  const p = await open(t, { hash: '#cards-x' });
+  await p.goto(`${url}#cards-x`);
+  await p.getByRole('heading', { name: 'Flash cards' }).waitFor();
+  await p.locator('#who').click();
+  await p.getByRole('button', { name: 'Parent', exact: true }).click();
+  await p.locator('.report').first().waitFor();
 });
 test('parent page does not scroll sideways on a phone', async t => {
   const p = await open(t, { who: 'Parent', width: 360 });
