@@ -19,7 +19,7 @@ export const cell = () => `<svg viewBox="0 0 64 64" width="56" height="56" aria-
 const grid = (n, y0, step) => Array.from({ length: n }, (_, k) => `<path d="M58 ${y0 + k * step}H470" stroke="var(--line)"/>`).join('');
 const tx = (x, y, t, a = 'start', extra = '') => `<text x="${x}" y="${y}" text-anchor="${a}" font-size="15" ${extra}>${t}</text>`;
 const dot = (x, y, t, ty = y) => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--ink)"/><path d="M${x} ${y}L400 ${ty}" stroke="var(--ink)" stroke-width="2"/><text x="410" y="${ty + 6}" font-weight="600" style="font-size:18px">${t}</text>`;
-const draw = (label, inside) => `<svg viewBox="0 0 640 300" role="img" aria-label="${label}">${inside}</svg>`;
+const draw = (label, inside) => `<svg viewBox="0 0 700 300" role="img" aria-label="${label}">${inside}</svg>`;
 
 // Parts to name on the body drawing: [x, y, answer]
 export const parts = {
@@ -40,16 +40,16 @@ ${dot(226, 58, 'Esophageal sphincter', 22)}${dot(214, 88, 'Cardia', 96)}${dot(31
 ${dot(268, 96, 'Microvilli (brush border)', 60)}${dot(258, 145, 'Lining cell', 112)}${dot(258, 205, 'Goblet cell', 164)}${dot(224, 230, 'Blood capillaries', 214)}${dot(190, 262, 'Lacteal: fats', 262)}`),
   antibody: () => draw('The parts of an antibody', `<g fill="none" stroke-width="16" stroke-linecap="round"><path d="M180 280V166L122 82M212 280V166L270 82" stroke="var(--i2)"/><path d="M144 156L100 92M248 156L292 92" stroke="var(--r2)"/><path d="M122 82L104 56M270 82L288 56M100 92L82 66M292 92L310 66" stroke="var(--d2)"/></g><path d="M188 186H204M188 204H204M152 146L160 139M240 146L232 139" stroke="var(--ink)" stroke-width="4"/>
 ${dot(306, 60, 'Variable, binding tip', 40)}${dot(272, 126, 'Light chain', 104)}${dot(214, 196, 'Disulfide bonds', 170)}${dot(212, 250, 'Heavy chain stem (Fc)', 244)}`),
-  spiro: () => `<svg viewBox="0 0 640 310" role="img" aria-label="Labeled spirogram showing tidal, reserve and residual volumes">${grid(7, 30, 40)}
+  spiro: () => `<svg viewBox="0 0 700 310" role="img" aria-label="Labeled spirogram showing tidal, reserve and residual volumes">${grid(7, 30, 40)}
 <path d="M58 174C68 174 76 154 86 154S104 174 114 174S132 154 142 154S160 174 170 174C188 174 194 30 218 30C246 30 254 222 296 222C318 222 322 154 342 154S360 174 370 174S388 154 398 154S416 174 426 174S444 154 454 154" fill="none" stroke="var(--r2)" stroke-width="4"/>
 ${[[30, 154, 'Inspiratory reserve'], [154, 174, 'Tidal volume'], [174, 222, 'Expiratory reserve'], [222, 270, 'Residual volume']].map(([a, b, t]) => `<path d="M482 ${a + 2}V${b - 2}M476 ${a + 2}H488M476 ${b - 2}H488" stroke="var(--ink)" stroke-width="2"/>${tx(496, (a + b) / 2 + 5, t, 'start', 'font-weight="600"')}`).join('')}
 ${tx(50, 35, '6 L', 'end')}${tx(50, 115, '4 L', 'end')}${tx(50, 195, '2 L', 'end')}${tx(50, 275, '0', 'end')}${tx(264, 298, 'Time', 'middle')}</svg>`,
   curve: () => {
     const y = (p, half) => { const q = Math.pow(p / half, 2.7); return 255 - 225 * q / (1 + q); };
     const line = h => Array.from({ length: 51 }, (_, k) => `${k ? 'L' : 'M'}${58 + k * 8.24} ${y(k * 2, h).toFixed(1)}`).join('');
-    return `<svg viewBox="0 0 640 310" role="img" aria-label="Oxygen dissociation curve with a right shift">${grid(6, 30, 45)}<path d="${line(27)}" fill="none" stroke="var(--r2)" stroke-width="4"/><path d="${line(36)}" fill="none" stroke="var(--d2)" stroke-width="4" stroke-dasharray="9 6"/>
+    return `<svg viewBox="0 0 700 310" role="img" aria-label="Oxygen dissociation curve with a right shift">${grid(6, 30, 45)}<path d="${line(27)}" fill="none" stroke="var(--r2)" stroke-width="4"/><path d="${line(36)}" fill="none" stroke="var(--d2)" stroke-width="4" stroke-dasharray="9 6"/>
 ${tx(482, 32, 'Normal', 'start', 'font-weight="600"')}${tx(482, 56, 'Right shift', 'start', 'font-weight="600"')}${tx(482, 75, '(warm, acidic muscle)')}${tx(50, 35, '100%', 'end')}${tx(50, 147, '50%', 'end')}${tx(50, 260, '0', 'end')}${tx(58, 276, '0', 'middle')}${tx(223, 276, '40', 'middle')}${tx(470, 276, '100', 'middle')}${tx(264, 300, 'Oxygen partial pressure (mmHg)', 'middle')}</svg>`;
   },
-  wall: () => `<svg viewBox="0 0 640 300" role="img" aria-label="Cross-section with the four wall layers labeled">${[[140, .75], [124, .25], [90, .5], [60, .12]].map(([r, o]) => `<circle cx="180" cy="150" r="${r}" fill="var(--bg)"/><circle cx="180" cy="150" r="${r}" fill="var(--d2)" fill-opacity="${o}" stroke="var(--ink)" stroke-width="2"/>`).join('')}<circle cx="180" cy="150" r="32" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>${tx(180, 155, 'Lumen', 'middle')}
+  wall: () => `<svg viewBox="0 0 700 300" role="img" aria-label="Cross-section with the four wall layers labeled">${[[140, .75], [124, .25], [90, .5], [60, .12]].map(([r, o]) => `<circle cx="180" cy="150" r="${r}" fill="var(--bg)"/><circle cx="180" cy="150" r="${r}" fill="var(--d2)" fill-opacity="${o}" stroke="var(--ink)" stroke-width="2"/>`).join('')}<circle cx="180" cy="150" r="32" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>${tx(180, 155, 'Lumen', 'middle')}
 ${[[264, 48, 'Serosa'], [284, 122, 'Muscularis externa'], [254, 164, 'Submucosa'], [204, 190, 'Mucosa']].map(([x, y, t]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="var(--ink)"/><path d="M${x} ${y}H400" stroke="var(--ink)" stroke-width="2"/>${tx(410, y + 6, t, 'start', 'font-weight="600" style="font-size:18px"')}`).join('')}</svg>`,
 };
