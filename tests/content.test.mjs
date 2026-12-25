@@ -1,0 +1,55 @@
+// Guards for new content: run these after adding lessons, cards, dates or plan days.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { dayPlan, planRange, addDays } from '../site/js/logic.js';
+import { figures, parts } from '../site/js/figures.js';
+const site = new URL('../site/', import.meta.url);
+const read = n => JSON.parse(readFileSync(new URL(`data/${n}.json`, site)));
+const plan = read('plan'), settings = read('settings'), decks = read('cards'), lessons = read('lessons');
+const unique = a => assert.equal(new Set(a).size, a.length);
+
+test('ids are unique', () => { unique(lessons.map(l => l.id)); unique(decks.flatMap(d => d.cards.map(c => c.id))); unique(decks.flatMap(d => d.cards.map(c => c.q))); });
+test('cards and lessons are complete', () => {
+  for (const c of decks.flatMap(d => d.cards)) assert.ok(c.topic && c.q && c.a, c.id);
+  for (const l of lessons) {
+    assert.ok(l.title && l.mins && l.check.length, l.id);
+    if (l.deep) assert.ok(l.deepMins && l.deepCheck.length, l.id);
+    for (const [k, a, rows] of [...l.blocks, ...(l.deep ?? [])]) {
+      assert.ok(['p', 'h', 'ul', 'ol', 'table', 'fig', 'key', 'fun', 'label'].includes(k), `${l.id} ${k}`);
+      if (k === 'table') for (const r of rows) assert.equal(r.length, a.length, `${l.id} table row ${r[0]}`);
+      if (k === 'label') assert.ok(parts[a], a);
+      if (k === 'fig') assert.ok(figures[a], a);
+    }
+  }
+});
+test('every task points at something that exists', () => {
+  const [a, b] = planRange(plan);
+  for (let d = a; d <= b; d = addDays(d, 1)) for (const t of dayPlan(plan, settings, d).tasks) {
+    if (t.kind === 'lesson') assert.ok(lessons.some(l => l.id === t.id), `${d} ${t.id}`);
+    else if (t.kind === 'cards') assert.ok(decks.some(x => x.id === t.deck), `${d} ${t.deck}`);
+    else if (t.kind === 'test') assert.ok(settings.tests.some(x => x.n === t.n), d);
+    else assert.ok(t.text, d);
+  }
+});
+test('key dates are real, in order and inside the plan', () => {
+  const [a, b] = planRange(plan); let last = '';
+  for (const e of settings.dates.filter(e => e.date)) {
+    for (const d of [e.date, e.end ?? e.date]) { assert.equal(addDays(d, 0), d); assert.ok(d >= a && d <= b && d >= last, e.title); last = d; }
+  }
+});
+test('every lesson except a bonus is used in the plan', () => { const s = JSON.stringify(plan); for (const l of lessons.filter(l => !l.bonus)) assert.ok(s.includes(`"${l.id}"`), l.id); });
+test('each lesson has one short light line', () => {
+  for (const l of lessons) { const f = l.blocks.filter(b => b[0] === 'fun'); assert.equal(f.length, 1, l.id); assert.ok(f[0][1].length <= 110, l.id); }
+});
+test('every body system lesson has a deeper part', () => { for (const l of lessons) assert.ok(l.deep || l.bonus || l.s === 't', l.id); });
+test('no answer key is stored in the public site', () => {
+  for (const f of readdirSync(site, { recursive: true, withFileTypes: true }).filter(f => f.isFile())) {
+    assert.doesNotMatch(f.name, /key|answer/i);
+    assert.doesNotMatch(readFileSync(`${f.parentPath}/${f.name}`, 'utf8'), /answer key|"correct"|"answerKey"/i, f.name);
+  }
+});
+test('the live site uses the Sheet, not sample numbers', () => {
+  assert.equal(settings.sample, false);
+  assert.match(settings.api, /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/);
+});

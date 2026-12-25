@@ -1,0 +1,17 @@
+{
+  "kids": ["Atharva", "Kridoy"],
+  "sample": false,
+  "api": "https://script.google.com/macros/s/AKfycbyUfJ2tLpNUWf8odbUANfjcmWZlo0op4-xiowhKZJeUdUo3OG57UOedkEWOZ0Z2Dda5uA/exec",
+  "dates": [
+    {"id": "greeley", "date": "2027-01-18", "end": "2027-01-24", "title": "Horace Greeley Invitational", "kind": "Satellite", "note": "Taken remotely, on the day your coach picks."},
+    {"id": "mhhs", "date": "2027-02-14", "title": "Mountain House High School", "kind": "In person", "note": "Bring two calculators, pencils and the note sheet."},
+    {"id": "berkeley", "date": "2027-02-27", "title": "Berkeley Invitational", "kind": "In person", "note": "Bring two calculators, pencils and the note sheet."},
+    {"id": "regionals", "date": "2027-03-13", "title": "San Joaquin County Regionals", "kind": "The big one", "note": "Bring two calculators, pencils and the note sheet."}
+  ],
+  "tests": [
+    {"n": 1, "points": 100, "minutes": 50, "about": "All three systems, with a spirogram, oxygen curves and a wall diagram."},
+    {"n": 2, "points": 60, "minutes": 40, "about": "Core facts, lung volume math and matching."},
+    {"n": 3, "points": 60, "minutes": 40, "about": "Data tables, fixing wrong statements and organ jobs."},
+    {"n": 4, "points": 60, "minutes": 40, "about": "The hardest one: cases, enzyme data and ordering steps."}
+  ]
+}
