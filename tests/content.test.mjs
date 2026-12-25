@@ -97,3 +97,8 @@ test('the live site uses the Sheet, not sample numbers', () => {
   assert.match(settings.testsApi, /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/);
   assert.match(settings.api, /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/);
 });
+
+test('the page checks every code file for updates before it starts', () => {
+  const html = readFileSync(new URL('index.html', site), 'utf8'), listed = html.match(/\[('app'[^\]]*)\]/)[1].match(/\w+/g).sort();
+  assert.deepEqual(listed, readdirSync(new URL('js/', site)).map(f => f.replace('.js', '')).sort());
+});

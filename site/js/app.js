@@ -7,7 +7,8 @@ const SYS = { r: 'Respiratory', d: 'Digestive', i: 'Immune', t: 'Review and test
 const app = $('app');
 let data, state, today, sync, saved = '', shared = null, quiz, tries = null, ticking = null, cards = { deck: 'all', list: [], pos: 0, open: false, hide: false };
 
-const load = async n => { const r = await fetch(`data/${n}.json`); if (!r.ok) throw Error(n); return r.json(); };
+// Always ask for the newest copy. With no connection, use the saved one.
+const load = async n => { const u = `data/${n}.json`, r = await fetch(u, { cache: 'no-cache' }).catch(() => fetch(u, { cache: 'force-cache' })); if (!r.ok) throw Error(n); return r.json(); };
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private mode */ } };
 const save = () => { keep(); if (state.who && !isParent()) sync.save(state.who, kid()); };
 const words = { saving: 'Saving…', saved: 'Saved', offline: 'Saved on this device. It will sync when you’re back online.' };

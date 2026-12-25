@@ -237,3 +237,32 @@ for (const width of [360, 1280]) test(`no page scrolls sideways at ${width}px`, 
     assert.deepEqual(cut, [], `${h}: label cut off`);
   }
 });
+
+// A browser that visited minutes ago must still get new lessons, code and styles, all together.
+// This uses its own server, because Playwright turns the browser's cache off when it intercepts calls.
+test('a returning visitor gets an update right away', async t => {
+  let version = 1;
+  const srv = createServer(async (q, r) => {
+    const p = q.url.split('?')[0] === '/' ? '/index.html' : q.url.split('?')[0];
+    let b; try { b = await readFile(new URL(`../site${p}`, import.meta.url), 'utf8'); } catch { r.writeHead(404); return r.end(); }
+    if (p === '/index.html') b = b.replace(/<link[^>]*googleapis[^>]*>/, '');
+    if (p === '/data/settings.json') b = JSON.stringify({ ...JSON.parse(b), sample: false, api: null, testsApi: null });
+    if (p === '/data/lessons.json') b = b.replace('"title":"Enzymes"', `"title":"Enzymes ${version}"`);
+    if (p === '/js/figures.js') b += `\ndocument.documentElement.dataset.code = ${version};`;
+    if (p === '/css/site.css') b += `\nbody{outline-offset:${version}px}`;
+    const tag = `"${p}-${version}"`, head = { 'content-type': types[p.split('.').pop()] ?? 'text/plain', 'cache-control': 'max-age=600', etag: tag };
+    if (q.headers['if-none-match'] === tag) { r.writeHead(304, head); return r.end(); }
+    r.writeHead(200, head); r.end(b);
+  }).listen(0);
+  await new Promise(r => srv.once('listening', r));
+  const ctx = await browser.newContext(), p = await ctx.newPage(), home = `http://localhost:${srv.address().port}/`;
+  t.after(async () => { await ctx.close(); srv.closeAllConnections(); srv.close(); });
+  const seen = async () => { await p.goto('about:blank'); await p.goto(home + '#guide-d3'); await p.locator('h1').waitFor(); };
+  await p.goto(home); await p.getByRole('button', { name: 'Atharva' }).click();
+  for (version of [1, 2]) {
+    await seen();
+    await p.waitForFunction(v => getComputedStyle(document.body).outlineOffset === `${v}px`, version, { timeout: 5000 });
+    assert.equal(await text(p, 'h1'), `Enzymes ${version}`);
+    assert.equal(await p.evaluate(() => document.documentElement.dataset.code), String(version));
+  }
+});

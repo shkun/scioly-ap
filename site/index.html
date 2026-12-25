@@ -9,5 +9,14 @@
 </head><body>
 <header id="bar"></header>
 <main id="app"><p class="wrap">Loading your study plan…</p></main>
-<script type="module" src="js/app.js"></script>
+<script type="module">
+// GitHub Pages lets browsers keep files for 10 minutes. Ask for changes first, so new lessons never run on old code.
+const css = document.querySelector('link[href="css/site.css"]'), get = (f, cache) => fetch(f, { cache }).then(r => r.ok ? r.text() : null).catch(() => null);
+const check = Promise.all([
+  ...['app', 'logic', 'figures', 'sync', 'quiz'].map(n => get(`js/${n}.js`, 'no-cache')),
+  get('css/site.css', 'force-cache').then(async old => { const now = await get('css/site.css', 'no-cache'); if (now && now !== old) { const next = css.cloneNode(); next.href = `css/site.css?${Date.now()}`; next.onload = () => css.remove(); css.after(next); } })
+]);
+await Promise.race([check, new Promise(r => setTimeout(r, 4000))]);
+import('./js/app.js');
+</script>
 </body></html>
